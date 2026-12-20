@@ -1,0 +1,192 @@
+/* Add Multiple Products to Cart via URL - admin donation notice. */
+
+.notice.alvsamtw-donation-notice {
+	position: relative;
+	margin: 20px 20px 20px 2px;
+	padding: 14px 44px 14px 16px;
+	border-left-color: #0b8a68;
+	background: linear-gradient(135deg, #ffffff 0%, #f2fbf7 100%);
+}
+
+.notice.alvsamtw-donation-notice .alvsamtw-donation-copy {
+	margin: 0 0 10px;
+	font-size: 14px;
+	line-height: 1.55;
+	color: #1d2327;
+}
+
+.notice.alvsamtw-donation-notice .alvsamtw-highlight {
+	color: #087a5b;
+	font-weight: 700;
+}
+
+.alvsamtw-donation-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 14px;
+	margin: 0;
+}
+
+.alvsamtw-donation-actions .button-link {
+	text-decoration: none;
+}
+
+.alvsamtw-donation-actions .button-link:hover,
+.alvsamtw-donation-actions .button-link:focus {
+	text-decoration: underline;
+}
+
+.alvsamtw-notice-error {
+	display: block;
+	margin: 8px 0 0;
+	color: #b32d2e;
+	font-size: 13px;
+}
+
+dialog.alvsamtw-modal {
+	width: min(520px, calc(100vw - 32px));
+	max-height: calc(100vh - 32px);
+	padding: 0;
+	border: 0;
+	border-radius: 12px;
+	background: #fff;
+	color: #1d2327;
+	box-shadow: 0 24px 64px rgba(15, 23, 42, 0.35);
+	overflow: auto;
+}
+
+dialog.alvsamtw-modal::backdrop {
+	background: rgba(15, 23, 42, 0.55);
+}
+
+.alvsamtw-modal-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 16px 20px;
+	border-bottom: 1px solid #dcdcde;
+}
+
+.alvsamtw-modal-header h2 {
+	margin: 0;
+	font-size: 18px;
+	line-height: 1.3;
+	color: #1d2327;
+}
+
+.alvsamtw-modal-close {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+	color: #50575e;
+	font-size: 24px;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.alvsamtw-modal-close:hover,
+.alvsamtw-modal-close:focus-visible {
+	background: #f0f0f1;
+	color: #1d2327;
+}
+
+.alvsamtw-modal-body {
+	padding: 18px 20px 20px;
+}
+
+.alvsamtw-modal-body p {
+	margin: 0 0 14px;
+	font-size: 14px;
+	line-height: 1.55;
+}
+
+.alvsamtw-pix-qr {
+	display: flex;
+	justify-content: center;
+	margin: 4px 0 18px;
+}
+
+.alvsamtw-pix-qr img {
+	display: block;
+	width: 200px;
+	max-width: 100%;
+	height: auto;
+	border: 1px solid #dcdcde;
+	border-radius: 8px;
+	background: #fff;
+}
+
+.alvsamtw-field {
+	margin-bottom: 14px;
+}
+
+.alvsamtw-field label {
+	display: block;
+	margin-bottom: 6px;
+	font-size: 13px;
+	font-weight: 600;
+	color: #1d2327;
+}
+
+.alvsamtw-code-input {
+	box-sizing: border-box;
+	width: 100%;
+	padding: 8px 10px;
+	border: 1px solid #8c8f94;
+	border-radius: 4px;
+	background: #f6f7f7;
+	color: #1d2327;
+	font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+	font-size: 12px;
+	line-height: 1.5;
+}
+
+.alvsamtw-copy-row {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+}
+
+.alvsamtw-copy-row .alvsamtw-code-input {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.alvsamtw-field textarea.alvsamtw-code-input {
+	display: block;
+	margin-bottom: 8px;
+	resize: vertical;
+}
+
+.alvsamtw-copy-button {
+	flex: 0 0 auto;
+}
+
+.alvsamtw-copy-status {
+	min-height: 1.4em;
+	margin: 4px 0 10px !important;
+	color: #087a5b;
+	font-size: 13px;
+}
+
+.alvsamtw-copy-status.is-error {
+	color: #b32d2e;
+}
+
+@media (max-width: 600px) {
+	.notice.alvsamtw-donation-notice {
+		margin-right: 10px;
+	}
+
+	.alvsamtw-copy-row {
+		flex-wrap: wrap;
+	}
+}

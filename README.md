@@ -3,7 +3,7 @@
 > Add multiple products to the WooCommerce cart in a single URL request — no custom API, no JavaScript, just native WooCommerce parameters.
 
 [![WordPress](https://img.shields.io/badge/WordPress-5.0%2B-blue)](https://wordpress.org)
-[![WooCommerce](https://img.shields.io/badge/WooCommerce-5.0%2B-96588a)](https://woocommerce.com)
+[![WooCommerce](https://img.shields.io/badge/WooCommerce-3.0%2B-96588a)](https://woocommerce.com)
 [![PHP](https://img.shields.io/badge/PHP-7.4%2B-777bb4)](https://php.net)
 [![License](https://img.shields.io/badge/License-GPLv3-green)](https://www.gnu.org/licenses/gpl-3.0.html)
 [![WordPress.org](https://img.shields.io/wordpress/plugin/v/add-multiple-products-to-cart-via-url-for-woocommerce)](https://wordpress.org/plugins/add-multiple-products-to-cart-via-url-for-woocommerce/)
@@ -75,6 +75,7 @@ Tests use [PHPUnit 10](https://phpunit.de) and [Brain\Monkey](https://brain-wp.g
 ```
 .
 ├── trunk/              # Plugin source (synced to SVN/WordPress.org)
+│   ├── assets/
 │   ├── includes/
 │   ├── languages/
 │   └── add-multiple-product-wc-cart.php
@@ -85,6 +86,30 @@ Tests use [PHPUnit 10](https://phpunit.de) and [Brain\Monkey](https://brain-wp.g
 ```
 
 ## Changelog
+
+### 1.2.4
+- Removed the secondary PayPal link from the BRL PIX notice and modal: BRL stores show PIX only; other currencies show PayPal only
+- Removed orphaned secondary-link strings from the translation files and recompiled the `.mo` files
+
+### 1.2.3
+- Added a Donate link to the plugin action links, always visible even after dismissing the banner
+- BRL stores open the PIX donation modal from the plugins list; other currencies open PayPal directly
+- Added translations for the Donate action label in all bundled languages
+
+### 1.2.2
+- Donation notice now uses the WooCommerce store currency: BRL stores keep the PIX flow; other currencies get a PayPal notice
+- PayPal copy in English with translations for all bundled languages (.pot, .po and compiled .mo)
+
+### 1.2.1
+- Donation notice wording made more informal and conversational (Brazilian Portuguese)
+
+### 1.2.0
+- Tested and compatible with WordPress 7.2 and WooCommerce 11.4.1 (HPOS and legacy order storage)
+- Added lifecycle options (`alvsamtw_installed_at`, `alvsamtw_updated_at`, `alvsamtw_version`)
+- Added an admin-only, permanently dismissible PIX donation notice for store managers
+- Added a cached order counter based on paid orders created since installation
+- Added PIX QR Code, PIX key, copy-and-paste code, and an optional PayPal donation link
+- Add-to-cart URL parser behavior unchanged
 
 ### 1.1.0
 - Tested and compatible with WordPress 6.9.4 and WooCommerce 10.x

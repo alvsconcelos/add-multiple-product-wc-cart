@@ -3,7 +3,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Add Multiple Products to Cart via URL for WooCommerce "
-"1.1.0\n"
+"1.2.4\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/add-multiple-"
 "product-wc-cart\n"
 "POT-Creation-Date: 2024-06-18 16:44:30+00:00\n"
@@ -43,3 +43,113 @@ msgstr ""
 #. Author URI of the plugin/theme
 msgid "https://alvsconcelos.dev"
 msgstr ""
+
+msgid "mais de %s pedido"
+msgid_plural "mais de %s pedidos"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "gratuito"
+msgstr ""
+
+msgid "PIX"
+msgstr ""
+
+msgid "Eu sei que esse plugin %1$s já ajudou sua loja — foram %2$s com ele no caminho."
+msgstr ""
+
+msgid "Que tal dar uma força pro criador e mantenedor com um cafezinho no %s?"
+msgstr ""
+
+msgid "Qualquer valor já ajuda. Se agora não rolar, de boa."
+msgstr ""
+
+msgid "Eu sei que esse plugin %s já ajudou sua loja."
+msgstr ""
+
+msgid "Sem pressão — se agora não rolar, de boa."
+msgstr ""
+
+msgid "Mandar um PIX"
+msgstr ""
+
+msgid "Não mostrar novamente"
+msgstr ""
+
+msgid "Fechar"
+msgstr ""
+
+msgid "Escaneie o QR Code ou use a chave PIX ou o código copia e cola no app do seu banco. Qualquer valor é bem-vindo."
+msgstr ""
+
+msgid "QR Code PIX para doação"
+msgstr ""
+
+msgid "Chave PIX"
+msgstr ""
+
+msgid "Copiar chave"
+msgstr ""
+
+msgid "PIX copia e cola"
+msgstr ""
+
+msgid "Copiar código PIX"
+msgstr ""
+
+msgid "Sessão expirada. Recarregue a página e tente novamente."
+msgstr ""
+
+msgid "Você não tem permissão para fechar este aviso."
+msgstr ""
+
+msgid "Usuário não identificado."
+msgstr ""
+
+msgid "Copiado!"
+msgstr ""
+
+msgid "Não foi possível copiar. Selecione o texto e copie manualmente."
+msgstr ""
+
+msgid "Não foi possível fechar o aviso agora. Tente novamente."
+msgstr ""
+
+msgid "free"
+msgstr "gratis"
+
+msgid "more than %s order"
+msgid_plural "more than %s orders"
+msgstr[0] "más de %s pedido"
+msgstr[1] "más de %s pedidos"
+
+msgid "I know this %1$s plugin has already helped your store — that’s %2$s along the way."
+msgstr "Sé que este plugin %1$s ya ayudó a tu tienda — fueron %2$s en el camino."
+
+msgid "Want to support the creator and maintainer with a coffee via %s?"
+msgstr "¿Te gustaría apoyar al creador y mantenedor con un café vía %s?"
+
+msgid "Any amount helps. If now’s not a good time, no worries."
+msgstr "Cualquier aporte ayuda. Si ahora no es buen momento, no pasa nada."
+
+msgid "I know this %s plugin has already helped your store."
+msgstr "Sé que este plugin %s ya ayudó a tu tienda."
+
+msgid "No pressure — if now’s not a good time, no worries."
+msgstr "Sin presión — si ahora no es buen momento, no pasa nada."
+
+msgid "PayPal"
+msgstr "PayPal"
+
+msgid "Support with PayPal"
+msgstr "Apoyar con PayPal"
+
+msgid "Don’t show again"
+msgstr "No mostrar de nuevo"
+
+msgid "Could not dismiss this notice right now. Please try again."
+msgstr "No se pudo cerrar este aviso ahora. Inténtalo de nuevo."
+
+#. Plugin action link label.
+msgid "Donate"
+msgstr "Donar"
