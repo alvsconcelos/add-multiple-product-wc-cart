@@ -1,13 +1,11 @@
-# Copyright (C) 2024 Alvaro Vasconcelos <contact@alvsconcelos.dev>
-# This file is distributed under the GPLv3.
+# Copyright (C) 2024 Alvaro Vasconcelos
+# This file is distributed under the GPLv3 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Add Multiple Products to Cart via URL for WooCommerce "
-"1.1.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/add-multiple-"
-"products-to-cart-via-url-for-woocommerce\n"
-"POT-Creation-Date: 2024-06-18 16:44:30+00:00\n"
-"PO-Revision-Date: 2026-03-16 00:00-0300\n"
+"Project-Id-Version: Add Multiple Products to Cart via URL for WooCommerce 1.2.4\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/add-multiple-products-to-cart-via-url-for-woocommerce\n"
+"POT-Creation-Date: 2026-12-21T00:00:00+00:00\n"
+"PO-Revision-Date: 2026-12-21T00:00:00+00:00\n"
 "Last-Translator: Alvaro Vasconcelos <contact@alvsconcelos.dev>\n"
 "Language-Team: \n"
 "Language: fr_FR\n"
@@ -15,14 +13,8 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
-"X-Generator: Poedit 3.2.2\n"
-"X-Poedit-KeywordsList: __;_e;_x:1,2c;_ex:1,2c;_n:1,2;_nx:1,2,4c;_n_noop:1,2;"
-"_nx_noop:1,2,3c;esc_attr__;esc_html__;esc_attr_e;esc_html_e;esc_attr_x:1,2c;"
-"esc_html_x:1,2c\n"
-"X-Poedit-SourceCharset: UTF-8\n"
-"X-Poedit-Basepath: ..\n"
-"X-Textdomain-Support: yes\n"
-"X-Poedit-SearchPath-0: .\n"
+"X-Generator: OpenBot\n"
+"X-Domain: add-multiple-products-to-cart-via-url-for-woocommerce\n"
 
 #. Plugin Name of the plugin
 msgid "Add Multiple Products to Cart via URL for WooCommerce"
@@ -42,3 +34,86 @@ msgstr ""
 #. Author URI of the plugin
 msgid "https://alvsconcelos.dev"
 msgstr ""
+
+msgid "Donate"
+msgstr "Faire un don"
+
+msgid "free"
+msgstr "gratuite"
+
+msgid "%s order"
+msgid_plural "%s orders"
+msgstr[0] "%s commande"
+msgstr[1] "%s commandes"
+
+msgid "I know this %1$s plugin has already helped your store — that’s %2$s along the way."
+msgstr "Je sais que cette extension %1$s a déjà aidé votre boutique — cela fait %2$s au passage."
+
+msgid "Want to support the creator and maintainer with a coffee on %s?"
+msgstr "Envie de soutenir le créateur et le mainteneur avec un café via %s ?"
+
+msgid "Want to support the creator and maintainer with a coffee via %s?"
+msgstr "Envie de soutenir le créateur et le mainteneur avec un café via %s ?"
+
+msgid "Any amount helps. If now’s not a good time, no worries."
+msgstr "Chaque montant aide. Si ce n’est pas le bon moment, pas de souci."
+
+msgid "This %s plugin is here for your store."
+msgstr "Cette extension %s est là pour votre boutique."
+
+msgid "No pressure — if now’s not a good time, no worries."
+msgstr "Aucune pression — si ce n’est pas le bon moment, pas de souci."
+
+msgid "PayPal"
+msgstr "PayPal"
+
+msgid "Support with PayPal"
+msgstr "Soutenir avec PayPal"
+
+msgid "Don’t show again"
+msgstr "Ne plus afficher"
+
+msgid "Could not dismiss this notice right now. Please try again."
+msgstr "Impossible de fermer cet avis pour le moment. Veuillez réessayer."
+
+msgid "Send a PIX"
+msgstr "Envoyer un PIX"
+
+msgid "Close"
+msgstr "Fermer"
+
+msgid "Scan the QR code or use the PIX key or copy-and-paste code in your banking app. Any amount is welcome."
+msgstr "Scannez le QR code ou utilisez la clé PIX ou le code à copier-coller dans l’application de votre banque. Tout montant est bienvenu."
+
+msgid "PIX QR code for donation"
+msgstr "QR code PIX pour don"
+
+msgid "PIX key"
+msgstr "Clé PIX"
+
+msgid "Copy key"
+msgstr "Copier la clé"
+
+msgid "PIX copy-and-paste code"
+msgstr "Code PIX à copier-coller"
+
+msgid "Copy PIX code"
+msgstr "Copier le code PIX"
+
+msgid "Session expired. Reload the page and try again."
+msgstr "La session a expiré. Rechargez la page et réessayez."
+
+msgid "You do not have permission to dismiss this notice."
+msgstr "Vous n’avez pas la permission de fermer cet avis."
+
+msgid "User not identified."
+msgstr "Utilisateur non identifié."
+
+msgid "Copied!"
+msgstr "Copié !"
+
+msgid "Could not copy. Select the text and copy it manually."
+msgstr "Impossible de copier. Sélectionnez le texte et copiez-le manuellement."
+
+msgid "PIX"
+msgstr "PIX"

@@ -3,7 +3,7 @@
 > Add multiple products to the WooCommerce cart in a single URL request — no custom API, no JavaScript, just native WooCommerce parameters.
 
 [![WordPress](https://img.shields.io/badge/WordPress-5.0%2B-blue)](https://wordpress.org)
-[![WooCommerce](https://img.shields.io/badge/WooCommerce-5.0%2B-96588a)](https://woocommerce.com)
+[![WooCommerce](https://img.shields.io/badge/WooCommerce-3.0%2B-96588a)](https://woocommerce.com)
 [![PHP](https://img.shields.io/badge/PHP-7.4%2B-777bb4)](https://php.net)
 [![License](https://img.shields.io/badge/License-GPLv3-green)](https://www.gnu.org/licenses/gpl-3.0.html)
 [![WordPress.org](https://img.shields.io/wordpress/plugin/v/add-multiple-products-to-cart-via-url-for-woocommerce)](https://wordpress.org/plugins/add-multiple-products-to-cart-via-url-for-woocommerce/)
@@ -75,6 +75,7 @@ Tests use [PHPUnit 10](https://phpunit.de) and [Brain\Monkey](https://brain-wp.g
 ```
 .
 ├── trunk/              # Plugin source (synced to SVN/WordPress.org)
+│   ├── assets/
 │   ├── includes/
 │   ├── languages/
 │   └── add-multiple-product-wc-cart.php
@@ -84,7 +85,28 @@ Tests use [PHPUnit 10](https://phpunit.de) and [Brain\Monkey](https://brain-wp.g
 └── phpunit.xml
 ```
 
+## Compatibility note
+
+Tested with WordPress 7.2 and WooCommerce 11.4.1, including HPOS enabled, BRL and USD donation flows, notice dismissal, the Donate action link and uninstall cleanup.
+
 ## Changelog
+
+### 1.2.4
+- Donation flow follows the base WooCommerce store currency option (`woocommerce_currency`): BRL stores get PIX only; every other, empty or unknown currency gets PayPal only
+- Removed the secondary PayPal link and copy from the BRL PIX notice and modal
+- Banner is shown only after real usage (installed for at least 7 days or at least 1 paid order); legacy installs without `installed_at` use the half-of-total paid order fallback
+- Banner screens restricted to dashboard, plugins and WooCommerce settings; order count shows the exact number (no "more than") and zero-order copy makes no claim that the plugin already helped the store
+- Added Donate/Doar action link for store managers, always visible even after dismissing the banner; BRL opens the PIX modal on the Plugins screen, other currencies open PayPal in a new tab
+- Added admin-only, per-user permanently dismissible donation notice with AJAX dismiss and local assets (CSS, JS, PIX QR code)
+- Added PIX QR Code, PIX key, copy-and-paste code and copy buttons to the modal
+- Added lifecycle options (`alvsamtw_installed_at`, `alvsamtw_updated_at`, `alvsamtw_version`); a fresh activation records `installed_at`, while upgrades from legacy installs without it keep the fallback order count
+- Fixed lifecycle timestamps so WordPress hook arguments like `false` or an empty string fall back to the current time instead of being stored as `0`
+- Added paid order counter (`processing` and `completed`, 12-hour cache) and HPOS compatibility declaration
+- Added English source strings with pt_BR and 8 additional locale translations; `.pot`, `.po` and compiled `.mo` files are committed
+- Added uninstall cleanup for lifecycle options, dismiss user meta and paid order count transients
+- Security review for WordPress 7.2, WooCommerce 11.4.1 and PHP 8.x: AJAX dismiss remains nonce and capability gated (no nopriv); add-to-cart URL input stays allowlisted and sanitized; no unserialize, eval or remote-include paths
+- Compatibility verified with WordPress 7.2 and WooCommerce 11.4.1 (including HPOS)
+- Add-to-cart URL parser behavior unchanged
 
 ### 1.1.0
 - Tested and compatible with WordPress 6.9.4 and WooCommerce 10.x
