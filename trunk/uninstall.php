@@ -6,6 +6,7 @@
  * order count transients created by the plugin.
  *
  * @package Alvsamtw_Add_Multiple_To_Wc_Cart
+ * @since   1.2.4
  */
 
 if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {

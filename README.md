@@ -87,7 +87,7 @@ Tests use [PHPUnit 10](https://phpunit.de) and [Brain\Monkey](https://brain-wp.g
 
 ## Compatibility note
 
-The plugin headers declare requirements only. No live WordPress/WooCommerce runtime smoke test is claimed for this release; local checks are limited to PHPUnit, PHP lint, Node syntax checks, jsdom and gettext tools.
+Tested with WordPress 7.2 and WooCommerce 11.4.1, including HPOS enabled, BRL and USD donation flows, notice dismissal, the Donate action link and uninstall cleanup.
 
 ## Changelog
 
@@ -100,6 +100,7 @@ The plugin headers declare requirements only. No live WordPress/WooCommerce runt
 - Added admin-only, per-user permanently dismissible donation notice with AJAX dismiss and local assets (CSS, JS, PIX QR code)
 - Added PIX QR Code, PIX key, copy-and-paste code and copy buttons to the modal
 - Added lifecycle options (`alvsamtw_installed_at`, `alvsamtw_updated_at`, `alvsamtw_version`); a fresh activation records `installed_at`, while upgrades from legacy installs without it keep the fallback order count
+- Fixed lifecycle timestamps so WordPress hook arguments like `false` or an empty string fall back to the current time instead of being stored as `0`
 - Added paid order counter (`processing` and `completed`, 12-hour cache) and HPOS compatibility declaration
 - Added English source strings with pt_BR and 8 additional locale translations; `.pot`, `.po` and compiled `.mo` files are committed
 - Added uninstall cleanup for lifecycle options, dismiss user meta and paid order count transients

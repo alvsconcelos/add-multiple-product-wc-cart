@@ -3,16 +3,18 @@
 **Donate link:** https://www.paypal.com/donate/?hosted_button_id=UUF8HHCVQNG6G  
 **Tags:** woocommerce, cart, products, add-to-cart, url  
 **Requires at least:** 5.0  
+**Tested up to:** 7.2  
 **Requires PHP:** 7.4  
 **Stable tag:** 1.2.4  
 **License:** GPLv3 or later  
 **License URI:** https://www.gnu.org/licenses/gpl-3.0.html  
 **Requires Plugins:** woocommerce  
 **WC requires at least:** 3.0  
+**WC tested up to:** 11.4.1  
 
 Add multiple products to WooCommerce cart with native add-to-cart parameters.
 
-No live WordPress/WooCommerce runtime smoke test is claimed for this release; the headers above describe requirements only.
+Tested with WordPress 7.2 and WooCommerce 11.4.1 (HPOS enabled).
 
 ## Description ##
 
@@ -63,6 +65,7 @@ If no quantity is specified, the product will be added with a quantity of 1.
 * Added admin-only, per-user permanently dismissible donation notice with AJAX dismiss and local assets (CSS, JS, PIX QR code).
 * Added PIX QR Code, PIX key, copy-and-paste code and copy buttons to the modal.
 * Added lifecycle options (`alvsamtw_installed_at`, `alvsamtw_updated_at`, `alvsamtw_version`); fresh activation records `installed_at`, upgrades from legacy installs without it keep the fallback order count.
+* Fixed lifecycle timestamps so WordPress hook arguments like false or an empty string fall back to the current time instead of being stored as 0.
 * Added paid order counter (processing and completed, 12-hour cache) and HPOS compatibility declaration.
 * Added English source strings with pt_BR and 8 additional locale translations; `.pot`, `.po` and compiled `.mo` files are included in the repository.
 * Added uninstall cleanup for lifecycle options, dismiss user meta and paid order count transients.

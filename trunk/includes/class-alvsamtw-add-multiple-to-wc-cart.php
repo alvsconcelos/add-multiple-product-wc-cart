@@ -74,7 +74,7 @@ class Alvsamtw_Add_Multiple_To_Wc_Cart {
 	 * A fresh activation records installed_at; reactivating an existing
 	 * installation preserves the original installation timestamp.
 	 *
-	 * @param int|null $timestamp Optional Unix timestamp (UTC) for tests or callers.
+	 * @param int|false|string|null $timestamp Optional positive Unix timestamp (int) for tests; other values use the current time.
 	 * @return void
 	 */
 	public static function on_activation( $timestamp = null ) {
@@ -89,12 +89,12 @@ class Alvsamtw_Add_Multiple_To_Wc_Cart {
 	 * order fallback (half of total) remains in effect instead of pretending the
 	 * plugin was installed on update day.
 	 *
-	 * @param int|null $timestamp     Optional Unix timestamp (UTC) for tests or callers.
-	 * @param bool     $mark_installed Whether this is an activation that may set installed_at.
+	 * @param int|false|string|null $timestamp      Optional positive Unix timestamp (int) for tests; other values use the current time.
+	 * @param bool                  $mark_installed Whether this is an activation that may set installed_at.
 	 * @return void
 	 */
 	public static function record_lifecycle( $timestamp = null, $mark_installed = false ) {
-		$now = null === $timestamp ? time() : (int) $timestamp;
+		$now = static::resolve_timestamp( $timestamp );
 
 		$is_fresh_install = false === get_option( self::OPTION_INSTALLED_AT, false )
 			&& false === get_option( self::OPTION_UPDATED_AT, false )
@@ -109,9 +109,27 @@ class Alvsamtw_Add_Multiple_To_Wc_Cart {
 	}
 
 	/**
+	 * Normalize a lifecycle timestamp.
+	 *
+	 * WordPress hooks pass false (activation) or an empty string (plugins_loaded)
+	 * to callbacks, so only an explicit positive integer is treated as a Unix
+	 * timestamp; everything else falls back to the current time.
+	 *
+	 * @param mixed $timestamp Timestamp candidate.
+	 * @return int
+	 */
+	private static function resolve_timestamp( $timestamp = null ) {
+		if ( is_int( $timestamp ) && $timestamp > 0 ) {
+			return $timestamp;
+		}
+
+		return time();
+	}
+
+	/**
 	 * Run the upgrade routine when the stored plugin version differs from the current version.
 	 *
-	 * @param int|null $timestamp Optional Unix timestamp (UTC) for tests or callers.
+	 * @param int|false|string|null $timestamp Optional positive Unix timestamp (int) for tests; other values use the current time.
 	 * @return void
 	 */
 	public static function maybe_upgrade( $timestamp = null ) {

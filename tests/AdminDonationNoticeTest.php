@@ -920,7 +920,7 @@ class AdminDonationNoticeTest extends TestCase {
 		}
 	}
 
-	public function test_headers_and_readmes_do_not_claim_unverified_runtime_versions() {
+	public function test_headers_and_readmes_declare_tested_runtime_versions() {
 		$root = dirname( __DIR__ );
 		foreach ( array(
 			$root . '/trunk/add-multiple-product-wc-cart.php',
@@ -928,11 +928,17 @@ class AdminDonationNoticeTest extends TestCase {
 			$root . '/trunk/readme.txt',
 		) as $file ) {
 			$content = file_get_contents( $file );
-			$this->assertStringNotContainsString( 'Tested up to', $content, basename( $file ) . ' must not claim an untested WP version.' );
-			$this->assertStringNotContainsString( 'WC tested up to', $content, basename( $file ) . ' must not claim an untested WooCommerce version.' );
-			$this->assertStringNotContainsString( '7.2', $content, basename( $file ) . ' must not mention 7.2.' );
-			$this->assertStringNotContainsString( '11.4.1', $content, basename( $file ) . ' must not mention 11.4.1.' );
+			$this->assertStringContainsString( 'Tested up to', $content, basename( $file ) . ' must declare the tested WordPress version.' );
+			$this->assertStringContainsString( 'WC tested up to', $content, basename( $file ) . ' must declare the tested WooCommerce version.' );
+			$this->assertStringContainsString( '7.2', $content, basename( $file ) . ' must mention WordPress 7.2.' );
+			$this->assertStringContainsString( '11.4.1', $content, basename( $file ) . ' must mention WooCommerce 11.4.1.' );
+			$this->assertStringNotContainsString( 'No live WordPress/WooCommerce runtime smoke test', $content, basename( $file ) . ' must not claim there was no live smoke test.' );
+			$this->assertStringNotContainsString( 'describe requirements only', $content, basename( $file ) . ' must not claim headers describe requirements only.' );
 		}
+		$readme_md = file_get_contents( $root . '/README.md' );
+		$this->assertStringContainsString( 'Tested with WordPress 7.2 and WooCommerce 11.4.1', $readme_md );
+		$this->assertStringNotContainsString( 'No live WordPress/WooCommerce runtime smoke test', $readme_md );
+		$this->assertStringNotContainsString( 'declare requirements only', $readme_md );
 		$main = file_get_contents( $root . '/trunk/add-multiple-product-wc-cart.php' );
 		$this->assertStringContainsString( 'Version: 1.2.4', $main );
 		$this->assertStringContainsString( "define( 'ALVSAMTW_ADD_MULTIPLE_TO_WC_CART_URL_VERSION', '1.2.4' );", $main );

@@ -85,6 +85,71 @@ class LifecycleAndOrderCountTest extends TestCase {
 		$this->assertSame( true, $by_name['alvsamtw_version']['autoload'], 'Version option must be autoloaded.' );
 	}
 
+	public function test_on_activation_with_false_hook_argument_records_current_time() {
+		$options = array();
+		$calls   = array();
+		$this->stub_options( $options, $calls );
+
+		$before = time();
+		Alvsamtw_Add_Multiple_To_Wc_Cart::on_activation( false );
+		$after = time();
+
+		$this->assertGreaterThan( 0, $options['alvsamtw_installed_at'], 'Activation hook passes false; installed_at must not become 0.' );
+		$this->assertGreaterThanOrEqual( $before, $options['alvsamtw_installed_at'] );
+		$this->assertLessThanOrEqual( $after, $options['alvsamtw_installed_at'] );
+		$this->assertGreaterThan( 0, $options['alvsamtw_updated_at'], 'Activation hook passes false; updated_at must not become 0.' );
+		$this->assertGreaterThanOrEqual( $before, $options['alvsamtw_updated_at'] );
+		$this->assertLessThanOrEqual( $after, $options['alvsamtw_updated_at'] );
+		$this->assertSame( $options['alvsamtw_installed_at'], $options['alvsamtw_updated_at'] );
+	}
+
+	public function test_maybe_upgrade_with_empty_string_hook_argument_records_current_time() {
+		$options = array();
+		$calls   = array();
+		$this->stub_options( $options, $calls );
+
+		$before = time();
+		Alvsamtw_Add_Multiple_To_Wc_Cart::maybe_upgrade( '' );
+		$after = time();
+
+		$this->assertArrayNotHasKey( 'alvsamtw_installed_at', $options );
+		$this->assertGreaterThan( 0, $options['alvsamtw_updated_at'], 'plugins_loaded passes empty string; updated_at must not become 0.' );
+		$this->assertGreaterThanOrEqual( $before, $options['alvsamtw_updated_at'] );
+		$this->assertLessThanOrEqual( $after, $options['alvsamtw_updated_at'] );
+		$this->assertSame( '1.2.4', $options['alvsamtw_version'] );
+	}
+
+	/**
+	 * @dataProvider invalid_hook_timestamps
+	 */
+	public function test_record_lifecycle_falls_back_to_current_time_for_invalid_hook_arguments( $invalid_timestamp ) {
+		$options = array();
+		$calls   = array();
+		$this->stub_options( $options, $calls );
+
+		$before = time();
+		Alvsamtw_Add_Multiple_To_Wc_Cart::record_lifecycle( $invalid_timestamp, true );
+		$after = time();
+
+		$this->assertGreaterThan( 0, $options['alvsamtw_installed_at'] );
+		$this->assertGreaterThanOrEqual( $before, $options['alvsamtw_installed_at'] );
+		$this->assertLessThanOrEqual( $after, $options['alvsamtw_installed_at'] );
+		$this->assertGreaterThan( 0, $options['alvsamtw_updated_at'] );
+		$this->assertGreaterThanOrEqual( $before, $options['alvsamtw_updated_at'] );
+		$this->assertLessThanOrEqual( $after, $options['alvsamtw_updated_at'] );
+	}
+
+	public static function invalid_hook_timestamps() {
+		return array(
+			'false'        => array( false ),
+			'true'         => array( true ),
+			'empty string' => array( '' ),
+			'null'         => array( null ),
+			'zero'         => array( 0 ),
+			'negative'     => array( -10 ),
+		);
+	}
+
 	public function test_reactivation_preserves_existing_installed_at_and_refreshes_updated_at() {
 		$options = array(
 			'alvsamtw_installed_at' => 1600000000,

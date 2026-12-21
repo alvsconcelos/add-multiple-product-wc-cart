@@ -3,7 +3,7 @@
  * Alvsamtw_Add_Multiple_To_Wc_Cart_Admin
  *
  * @package Alvsamtw_Add_Multiple_To_Wc_Cart
- * @since   1.2.0
+ * @since   1.2.4
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

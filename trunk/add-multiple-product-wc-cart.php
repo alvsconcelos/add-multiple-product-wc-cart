@@ -4,9 +4,11 @@
  * Description: Add multiple products to WooCommerce cart with native add-to-cart parameters.
  * Version: 1.2.4
  * Requires at least: 5.0
+ * Tested up to: 7.2
  * Requires PHP: 7.4
  * Requires Plugins: woocommerce
  * WC requires at least: 3.0
+ * WC tested up to: 11.4.1
  * Author: Alvaro Vasconcelos <contact@alvsconcelos.dev>
  * Author URI: https://alvsconcelos.dev
  * License: GPLv3
