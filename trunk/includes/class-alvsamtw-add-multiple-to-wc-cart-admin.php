@@ -14,12 +14,13 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Admin notices and donation banner.
  */
 class Alvsamtw_Add_Multiple_To_Wc_Cart_Admin {
-	const AJAX_ACTION         = 'alvsamtw_dismiss_donation_notice';
-	const NONCE_ACTION        = 'alvsamtw_dismiss_donation_notice';
-	const USER_META_DISMISSED = 'alvsamtw_donation_notice_dismissed';
-	const PIX_KEY             = '109de554-ca67-41d7-b046-59697fd801fe';
-	const PIX_EMV             = '00020126580014br.gov.bcb.pix0136109de554-ca67-41d7-b046-59697fd801fe5204000053039865802BR5918Alvaro Vasconcelos6009SAO PAULO62070503***630485CF';
-	const PAYPAL_URL          = 'https://www.paypal.com/donate/?hosted_button_id=UUF8HHCVQNG6G';
+	const AJAX_ACTION                = 'alvsamtw_dismiss_donation_notice';
+	const NONCE_ACTION               = 'alvsamtw_dismiss_donation_notice';
+	const USER_META_DISMISSED        = 'alvsamtw_donation_notice_dismissed';
+	const PIX_KEY                    = '109de554-ca67-41d7-b046-59697fd801fe';
+	const PIX_EMV                    = '00020126580014br.gov.bcb.pix0136109de554-ca67-41d7-b046-59697fd801fe5204000053039865802BR5918Alvaro Vasconcelos6009SAO PAULO62070503***630485CF';
+	const PAYPAL_URL                 = 'https://www.paypal.com/donate/?hosted_button_id=UUF8HHCVQNG6G';
+	const DONATION_MIN_INSTALL_AGE   = 604800; // 7 days in seconds.
 
 	/**
 	 * Whether the PIX modal was already printed in the current request.
@@ -34,11 +35,30 @@ class Alvsamtw_Add_Multiple_To_Wc_Cart_Admin {
 	 * @return void
 	 */
 	public static function init() {
+		if ( ! static::is_woocommerce_active() ) {
+			return;
+		}
+
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_assets' ) );
 		add_action( 'admin_notices', array( __CLASS__, 'render_donation_notice' ) );
 		add_action( 'admin_footer', array( __CLASS__, 'render_donation_modal' ) );
 		add_action( 'wp_ajax_' . self::AJAX_ACTION, array( __CLASS__, 'ajax_dismiss_donation_notice' ) );
 		add_action( 'plugin_action_links_' . plugin_basename( static::get_plugin_file() ), array( __CLASS__, 'filter_plugin_action_links' ) );
+	}
+
+	/**
+	 * Whether WooCommerce is active.
+	 *
+	 * Without WooCommerce the plugin never renders a donation banner, modal or
+	 * action link (so it never assumes a PayPal fallback just because the store
+	 * currency option is missing).
+	 *
+	 * @return bool
+	 */
+	public static function is_woocommerce_active() {
+		$active = class_exists( 'WooCommerce' ) || class_exists( 'woocommerce' ) || function_exists( 'WC' );
+
+		return (bool) apply_filters( 'alvsamtw_woocommerce_active', $active );
 	}
 
 	/**
@@ -84,24 +104,21 @@ class Alvsamtw_Add_Multiple_To_Wc_Cart_Admin {
 	/**
 	 * Whether the store currency is Brazilian Real (BRL).
 	 *
-	 * Uses the WooCommerce store currency, never the admin user locale.
-	 * Falls back to the WooCommerce option when the currency function is
-	 * unavailable; unknown or empty currencies are treated as non-BRL.
+	 * Reads the base store currency directly from the WooCommerce option, never
+	 * through get_woocommerce_currency() (which multi-currency switchers can
+	 * filter per session) and never through the admin user locale. Empty or
+	 * unknown currencies are treated as non-BRL (PayPal).
 	 *
 	 * @return bool
 	 */
 	public static function is_brazilian_store() {
-		$currency = '';
+		$currency = function_exists( 'get_option' ) ? get_option( 'woocommerce_currency', '' ) : '';
 
-		if ( function_exists( 'get_woocommerce_currency' ) ) {
-			$currency = get_woocommerce_currency();
+		if ( ! is_string( $currency ) ) {
+			return false;
 		}
 
-		if ( ( ! is_string( $currency ) || '' === trim( $currency ) ) && function_exists( 'get_option' ) ) {
-			$currency = get_option( 'woocommerce_currency', '' );
-		}
-
-		return 'BRL' === strtoupper( trim( (string) $currency ) );
+		return 'BRL' === strtoupper( trim( $currency ) );
 	}
 
 	/**
@@ -116,7 +133,9 @@ class Alvsamtw_Add_Multiple_To_Wc_Cart_Admin {
 	/**
 	 * Whether the current admin screen is one where the notice may appear.
 	 *
-	 * Allowed screens: dashboard, plugins screens, and WooCommerce screens.
+	 * Allowed screens: dashboard (index.php), plugins (plugins.php) and the
+	 * real WooCommerce settings screens (wc-settings). Generic WooCommerce
+	 * screens, plugin-install and plugin-editor are intentionally excluded.
 	 *
 	 * @return bool
 	 */
@@ -133,21 +152,36 @@ class Alvsamtw_Add_Multiple_To_Wc_Cart_Admin {
 
 		$screen_id   = isset( $screen->id ) ? (string) $screen->id : '';
 		$screen_base = isset( $screen->base ) ? (string) $screen->base : '';
-		$core        = array( 'dashboard', 'plugins', 'plugin-install', 'plugin-editor' );
+		$allowed     = array( 'dashboard', 'plugins', 'woocommerce_page_wc-settings', 'wc-settings' );
 
-		if ( in_array( $screen_id, $core, true ) || in_array( $screen_base, $core, true ) ) {
+		if ( in_array( $screen_id, $allowed, true ) || in_array( $screen_base, $allowed, true ) ) {
 			return true;
 		}
 
-		if ( function_exists( 'wc_get_screen_ids' ) ) {
-			$wc_screens = array_diff( (array) wc_get_screen_ids(), array( 'profile', 'user-edit' ) );
+		return 0 === strpos( $screen_id, 'woocommerce_page_wc-settings' )
+			|| 0 === strpos( $screen_base, 'woocommerce_page_wc-settings' );
+	}
 
-			if ( in_array( $screen_id, $wc_screens, true ) || in_array( $screen_base, $wc_screens, true ) ) {
-				return true;
-			}
+	/**
+	 * Whether the store has real usage to justify showing the donation banner.
+	 *
+	 * Shown only when the plugin was installed for at least 7 days (with a
+	 * recorded installed_at) OR when there is at least 1 paid order. Old
+	 * installs without installed_at count as usage through the paid order
+	 * fallback count (floor(total / 2)).
+	 *
+	 * @param int|null $now Optional Unix timestamp (UTC) for tests or callers.
+	 * @return bool
+	 */
+	public static function has_real_usage( $now = null ) {
+		$now          = null === $now ? time() : (int) $now;
+		$installed_at = absint( get_option( Alvsamtw_Add_Multiple_To_Wc_Cart::OPTION_INSTALLED_AT, 0 ) );
+
+		if ( $installed_at > 0 && ( $now - $installed_at ) >= self::DONATION_MIN_INSTALL_AGE ) {
+			return true;
 		}
 
-		return 0 === strpos( $screen_id, 'woocommerce_page_' ) || 0 === strpos( $screen_id, 'wc-' );
+		return Alvsamtw_Add_Multiple_To_Wc_Cart::get_paid_orders_count() >= 1;
 	}
 
 	/**
@@ -165,6 +199,10 @@ class Alvsamtw_Add_Multiple_To_Wc_Cart_Admin {
 		}
 
 		if ( function_exists( 'is_network_admin' ) && is_network_admin() ) {
+			return false;
+		}
+
+		if ( ! static::is_woocommerce_active() ) {
 			return false;
 		}
 
@@ -186,7 +224,11 @@ class Alvsamtw_Add_Multiple_To_Wc_Cart_Admin {
 			return false;
 		}
 
-		return (bool) apply_filters( 'alvsamtw_show_donation_notice', true );
+		if ( ! apply_filters( 'alvsamtw_show_donation_notice', true ) ) {
+			return false;
+		}
+
+		return static::has_real_usage();
 	}
 
 	/**
@@ -220,7 +262,7 @@ class Alvsamtw_Add_Multiple_To_Wc_Cart_Admin {
 	 * @return bool
 	 */
 	public static function should_show_plugin_action_modal() {
-		if ( ! static::uses_pix_donation() ) {
+		if ( ! static::uses_pix_donation() || ! static::is_woocommerce_active() ) {
 			return false;
 		}
 
@@ -246,8 +288,10 @@ class Alvsamtw_Add_Multiple_To_Wc_Cart_Admin {
 	/**
 	 * Add the Donate link to the plugin action links.
 	 *
-	 * Always present, regardless of the banner dismiss state. BRL stores open
-	 * the PIX modal locally; other currencies open PayPal in a new tab.
+	 * Always present for users who can manage the store, regardless of the
+	 * banner dismiss state. Users without that capability do not get the link.
+	 * BRL stores open the PIX modal locally; other currencies open PayPal in a
+	 * new tab.
 	 *
 	 * @param array $links Existing plugin action links.
 	 * @return array
@@ -255,6 +299,10 @@ class Alvsamtw_Add_Multiple_To_Wc_Cart_Admin {
 	public static function filter_plugin_action_links( $links ) {
 		if ( ! is_array( $links ) ) {
 			$links = array();
+		}
+
+		if ( ! static::is_woocommerce_active() || ! static::can_manage_store() ) {
+			return $links;
 		}
 
 		$label = esc_html__( 'Donate', 'add-multiple-product-wc-cart' );
@@ -302,10 +350,10 @@ class Alvsamtw_Add_Multiple_To_Wc_Cart_Admin {
 
 		if ( $order_count > 0 ) {
 			$orders_text = sprintf(
-				/* translators: %s: number of paid orders. */
+				/* translators: %s: exact number of paid orders. */
 				_n(
-					'mais de %s pedido',
-					'mais de %s pedidos',
+					'%s order',
+					'%s orders',
 					$order_count,
 					'add-multiple-product-wc-cart'
 				),
@@ -313,7 +361,7 @@ class Alvsamtw_Add_Multiple_To_Wc_Cart_Admin {
 			);
 		}
 
-		$free_highlight   = '<strong class="alvsamtw-highlight">' . esc_html__( 'gratuito', 'add-multiple-product-wc-cart' ) . '</strong>';
+		$free_highlight   = '<strong class="alvsamtw-highlight">' . esc_html__( 'free', 'add-multiple-product-wc-cart' ) . '</strong>';
 		$pix_highlight    = '<strong class="alvsamtw-highlight">' . esc_html__( 'PIX', 'add-multiple-product-wc-cart' ) . '</strong>';
 		$orders_highlight = '<strong class="alvsamtw-highlight">' . esc_html( $orders_text ) . '</strong>';
 		?>
@@ -321,42 +369,42 @@ class Alvsamtw_Add_Multiple_To_Wc_Cart_Admin {
 			class="notice notice-info is-dismissible alvsamtw-donation-notice"
 			data-ajax-url="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>"
 			data-nonce="<?php echo esc_attr( wp_create_nonce( self::NONCE_ACTION ) ); ?>"
-			data-copied-label="<?php echo esc_attr__( 'Copiado!', 'add-multiple-product-wc-cart' ); ?>"
-			data-copy-error-label="<?php echo esc_attr__( 'Não foi possível copiar. Selecione o texto e copie manualmente.', 'add-multiple-product-wc-cart' ); ?>"
-			data-dismiss-error-label="<?php echo esc_attr__( 'Não foi possível fechar o aviso agora. Tente novamente.', 'add-multiple-product-wc-cart' ); ?>">
+			data-copied-label="<?php echo esc_attr__( 'Copied!', 'add-multiple-product-wc-cart' ); ?>"
+			data-copy-error-label="<?php echo esc_attr__( 'Could not copy. Select the text and copy it manually.', 'add-multiple-product-wc-cart' ); ?>"
+			data-dismiss-error-label="<?php echo esc_attr__( 'Could not dismiss this notice right now. Please try again.', 'add-multiple-product-wc-cart' ); ?>">
 			<p class="alvsamtw-donation-copy">
 				<?php if ( $order_count > 0 ) : ?>
 					<?php
 					printf(
-						/* translators: 1: highlighted "gratuito", 2: highlighted paid order count. */
-						esc_html__( 'Eu sei que esse plugin %1$s já ajudou sua loja — foram %2$s com ele no caminho.', 'add-multiple-product-wc-cart' ),
+						/* translators: 1: highlighted "free", 2: highlighted exact paid order count. */
+						esc_html__( 'I know this %1$s plugin has already helped your store — that’s %2$s along the way.', 'add-multiple-product-wc-cart' ),
 						$free_highlight, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped when built above.
 						$orders_highlight // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped when built above.
 					);
 					echo '<br />';
 					printf(
 						/* translators: %s: highlighted "PIX". */
-						esc_html__( 'Que tal dar uma força pro criador e mantenedor com um cafezinho no %s?', 'add-multiple-product-wc-cart' ),
+						esc_html__( 'Want to support the creator and maintainer with a coffee on %s?', 'add-multiple-product-wc-cart' ),
 						$pix_highlight // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped when built above.
 					);
 					echo '<br />';
-					esc_html_e( 'Qualquer valor já ajuda. Se agora não rolar, de boa.', 'add-multiple-product-wc-cart' );
+					esc_html_e( 'Any amount helps. If now’s not a good time, no worries.', 'add-multiple-product-wc-cart' );
 					?>
 				<?php else : ?>
 					<?php
 					printf(
-						/* translators: %s: highlighted "gratuito". */
-						esc_html__( 'Eu sei que esse plugin %s já ajudou sua loja.', 'add-multiple-product-wc-cart' ),
+						/* translators: %s: highlighted "free". */
+						esc_html__( 'This %s plugin is here for your store.', 'add-multiple-product-wc-cart' ),
 						$free_highlight // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped when built above.
 					);
 					echo '<br />';
 					printf(
 						/* translators: %s: highlighted "PIX". */
-						esc_html__( 'Que tal dar uma força pro criador e mantenedor com um cafezinho no %s?', 'add-multiple-product-wc-cart' ),
+						esc_html__( 'Want to support the creator and maintainer with a coffee on %s?', 'add-multiple-product-wc-cart' ),
 						$pix_highlight // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped when built above.
 					);
 					echo '<br />';
-					esc_html_e( 'Sem pressão — se agora não rolar, de boa.', 'add-multiple-product-wc-cart' );
+					esc_html_e( 'No pressure — if now’s not a good time, no worries.', 'add-multiple-product-wc-cart' );
 					?>
 				<?php endif; ?>
 			</p>
@@ -366,10 +414,10 @@ class Alvsamtw_Add_Multiple_To_Wc_Cart_Admin {
 					class="button button-primary alvsamtw-pix-open"
 					aria-haspopup="dialog"
 					aria-controls="alvsamtw-pix-modal">
-					<?php esc_html_e( 'Mandar um PIX', 'add-multiple-product-wc-cart' ); ?>
+					<?php esc_html_e( 'Send a PIX', 'add-multiple-product-wc-cart' ); ?>
 				</button>
 				<button type="button" class="button-link alvsamtw-donation-dismiss">
-					<?php esc_html_e( 'Não mostrar novamente', 'add-multiple-product-wc-cart' ); ?>
+					<?php esc_html_e( 'Don’t show again', 'add-multiple-product-wc-cart' ); ?>
 				</button>
 			</div>
 
@@ -386,7 +434,7 @@ class Alvsamtw_Add_Multiple_To_Wc_Cart_Admin {
 	 * @return void
 	 */
 	public static function render_donation_modal() {
-		if ( ! static::uses_pix_donation() || static::$pix_modal_rendered ) {
+		if ( ! static::uses_pix_donation() || ! static::is_woocommerce_active() || static::$pix_modal_rendered ) {
 			return;
 		}
 
@@ -427,29 +475,29 @@ class Alvsamtw_Add_Multiple_To_Wc_Cart_Admin {
 		<dialog id="alvsamtw-pix-modal"
 			class="alvsamtw-modal"
 			aria-labelledby="alvsamtw-pix-modal-title"
-			data-copied-label="<?php echo esc_attr__( 'Copiado!', 'add-multiple-product-wc-cart' ); ?>"
-			data-copy-error-label="<?php echo esc_attr__( 'Não foi possível copiar. Selecione o texto e copie manualmente.', 'add-multiple-product-wc-cart' ); ?>">
+			data-copied-label="<?php echo esc_attr__( 'Copied!', 'add-multiple-product-wc-cart' ); ?>"
+			data-copy-error-label="<?php echo esc_attr__( 'Could not copy. Select the text and copy it manually.', 'add-multiple-product-wc-cart' ); ?>">
 			<div class="alvsamtw-modal-header">
-				<h2 id="alvsamtw-pix-modal-title"><?php esc_html_e( 'Mandar um PIX', 'add-multiple-product-wc-cart' ); ?></h2>
+				<h2 id="alvsamtw-pix-modal-title"><?php esc_html_e( 'Send a PIX', 'add-multiple-product-wc-cart' ); ?></h2>
 				<button type="button"
 					class="alvsamtw-modal-close"
-					aria-label="<?php esc_attr_e( 'Fechar', 'add-multiple-product-wc-cart' ); ?>">
+					aria-label="<?php esc_attr_e( 'Close', 'add-multiple-product-wc-cart' ); ?>">
 					<span aria-hidden="true">&times;</span>
 				</button>
 			</div>
 
 			<div class="alvsamtw-modal-body">
-				<p><?php esc_html_e( 'Escaneie o QR Code ou use a chave PIX ou o código copia e cola no app do seu banco. Qualquer valor é bem-vindo.', 'add-multiple-product-wc-cart' ); ?></p>
+				<p><?php esc_html_e( 'Scan the QR code or use the PIX key or copy-and-paste code in your banking app. Any amount is welcome.', 'add-multiple-product-wc-cart' ); ?></p>
 
 				<div class="alvsamtw-pix-qr">
 					<img src="<?php echo esc_url( $qr_url ); ?>"
-						alt="<?php esc_attr_e( 'QR Code PIX para doação', 'add-multiple-product-wc-cart' ); ?>"
+						alt="<?php esc_attr_e( 'PIX QR code for donation', 'add-multiple-product-wc-cart' ); ?>"
 						width="200"
 						height="200" />
 				</div>
 
 				<div class="alvsamtw-field">
-					<label for="alvsamtw-pix-key"><?php esc_html_e( 'Chave PIX', 'add-multiple-product-wc-cart' ); ?></label>
+					<label for="alvsamtw-pix-key"><?php esc_html_e( 'PIX key', 'add-multiple-product-wc-cart' ); ?></label>
 					<div class="alvsamtw-copy-row">
 						<input type="text"
 							id="alvsamtw-pix-key"
@@ -459,13 +507,13 @@ class Alvsamtw_Add_Multiple_To_Wc_Cart_Admin {
 						<button type="button"
 							class="button alvsamtw-copy-button"
 							data-copy-target="alvsamtw-pix-key">
-							<?php esc_html_e( 'Copiar chave', 'add-multiple-product-wc-cart' ); ?>
+							<?php esc_html_e( 'Copy key', 'add-multiple-product-wc-cart' ); ?>
 						</button>
 					</div>
 				</div>
 
 				<div class="alvsamtw-field">
-					<label for="alvsamtw-pix-emv"><?php esc_html_e( 'PIX copia e cola', 'add-multiple-product-wc-cart' ); ?></label>
+					<label for="alvsamtw-pix-emv"><?php esc_html_e( 'PIX copy-and-paste code', 'add-multiple-product-wc-cart' ); ?></label>
 					<textarea id="alvsamtw-pix-emv"
 						class="alvsamtw-code-input"
 						rows="3"
@@ -473,7 +521,7 @@ class Alvsamtw_Add_Multiple_To_Wc_Cart_Admin {
 					<button type="button"
 						class="button alvsamtw-copy-button"
 						data-copy-target="alvsamtw-pix-emv">
-						<?php esc_html_e( 'Copiar código PIX', 'add-multiple-product-wc-cart' ); ?>
+						<?php esc_html_e( 'Copy PIX code', 'add-multiple-product-wc-cart' ); ?>
 					</button>
 				</div>
 
@@ -494,10 +542,10 @@ class Alvsamtw_Add_Multiple_To_Wc_Cart_Admin {
 
 		if ( $order_count > 0 ) {
 			$orders_text = sprintf(
-				/* translators: %s: number of paid orders. */
+				/* translators: %s: exact number of paid orders. */
 				_n(
-					'more than %s order',
-					'more than %s orders',
+					'%s order',
+					'%s orders',
 					$order_count,
 					'add-multiple-product-wc-cart'
 				),
@@ -518,7 +566,7 @@ class Alvsamtw_Add_Multiple_To_Wc_Cart_Admin {
 				<?php if ( $order_count > 0 ) : ?>
 					<?php
 					printf(
-						/* translators: 1: highlighted "free", 2: highlighted paid order count. */
+						/* translators: 1: highlighted "free", 2: highlighted exact paid order count. */
 						esc_html__( 'I know this %1$s plugin has already helped your store — that’s %2$s along the way.', 'add-multiple-product-wc-cart' ),
 						$free_highlight, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped when built above.
 						$orders_highlight // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped when built above.
@@ -536,7 +584,7 @@ class Alvsamtw_Add_Multiple_To_Wc_Cart_Admin {
 					<?php
 					printf(
 						/* translators: %s: highlighted "free". */
-						esc_html__( 'I know this %s plugin has already helped your store.', 'add-multiple-product-wc-cart' ),
+						esc_html__( 'This %s plugin is here for your store.', 'add-multiple-product-wc-cart' ),
 						$free_highlight // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped when built above.
 					);
 					echo '<br />';
@@ -574,7 +622,7 @@ class Alvsamtw_Add_Multiple_To_Wc_Cart_Admin {
 	public static function ajax_dismiss_donation_notice() {
 		if ( ! check_ajax_referer( self::NONCE_ACTION, 'nonce', false ) ) {
 			wp_send_json_error(
-				array( 'message' => __( 'Sessão expirada. Recarregue a página e tente novamente.', 'add-multiple-product-wc-cart' ) ),
+				array( 'message' => __( 'Session expired. Reload the page and try again.', 'add-multiple-product-wc-cart' ) ),
 				403
 			);
 			return;
@@ -582,7 +630,7 @@ class Alvsamtw_Add_Multiple_To_Wc_Cart_Admin {
 
 		if ( ! static::can_manage_store() ) {
 			wp_send_json_error(
-				array( 'message' => __( 'Você não tem permissão para fechar este aviso.', 'add-multiple-product-wc-cart' ) ),
+				array( 'message' => __( 'You do not have permission to dismiss this notice.', 'add-multiple-product-wc-cart' ) ),
 				403
 			);
 			return;
@@ -592,7 +640,7 @@ class Alvsamtw_Add_Multiple_To_Wc_Cart_Admin {
 
 		if ( $user_id <= 0 ) {
 			wp_send_json_error(
-				array( 'message' => __( 'Usuário não identificado.', 'add-multiple-product-wc-cart' ) ),
+				array( 'message' => __( 'User not identified.', 'add-multiple-product-wc-cart' ) ),
 				403
 			);
 			return;

@@ -3,16 +3,16 @@ Contributors: alvsconcelos
 Donate link: https://www.paypal.com/donate/?hosted_button_id=UUF8HHCVQNG6G
 Tags: woocommerce, cart, products, add-to-cart, url
 Requires at least: 5.0
-Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 1.2.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
 WC requires at least: 3.0
-WC tested up to: 11.4.1
 
 Add multiple products to WooCommerce cart with native add-to-cart parameters.
+
+No live WordPress/WooCommerce runtime smoke test is claimed for this release; the headers above describe requirements only.
 
 == Description ==
 
@@ -93,25 +93,17 @@ Yes, WooCommerce must be installed and active. The plugin will do nothing if Woo
 == Changelog ==
 
 = 1.2.4 =
-* Removed the secondary PayPal link from the BRL PIX notice and modal. BRL stores now show PIX only; other currencies show PayPal only.
-
-= 1.2.3 =
-* Added a Donate link to the plugin action links, always visible even after dismissing the banner.
-* BRL stores open the PIX donation modal from the plugins list; other currencies open PayPal directly.
-
-= 1.2.2 =
-* Added dual donation notice by WooCommerce store currency: BRL stores keep PIX; any other currency gets a PayPal notice.
-* Added PayPal copy in English with translations for every bundled language (.pot, .po and compiled .mo).
-
-= 1.2.1 =
-* Improved: donation notice wording made more informal and conversational (Brazilian Portuguese).
-
-= 1.2.0 =
-* Tested and compatible with WordPress 7.2 and WooCommerce 11.4.1 (HPOS and legacy order storage).
-* Added lifecycle options for first installation, last update, and installed plugin version.
-* Added an admin-only, permanently dismissible PIX donation notice for store managers.
-* Added a cached order counter based on paid orders (processing and completed) since installation.
-* Added PIX QR Code, PIX key, copy-and-paste code, and an optional PayPal donation link to the notice.
+* Donation flow follows the base WooCommerce store currency option: BRL stores get PIX only; every other, empty or unknown currency gets PayPal only.
+* Removed the secondary PayPal link and copy from the BRL PIX notice and modal.
+* Banner is shown only after real usage (installed for at least 7 days or at least 1 paid order); legacy installs without installed_at use the half-of-total paid order fallback.
+* Banner screens restricted to dashboard, plugins and WooCommerce settings; order count shows the exact number and zero-order copy makes no claim that the plugin already helped the store.
+* Added Donate/Doar action link for store managers, always visible even after dismissing the banner; BRL opens the PIX modal on the Plugins screen, other currencies open PayPal in a new tab.
+* Added admin-only, per-user permanently dismissible donation notice with AJAX dismiss and local assets (CSS, JS, PIX QR code).
+* Added PIX QR Code, PIX key, copy-and-paste code and copy buttons to the modal.
+* Added lifecycle options (alvsamtw_installed_at, alvsamtw_updated_at, alvsamtw_version); fresh activation records installed_at, upgrades from legacy installs without it keep the fallback order count.
+* Added paid order counter (processing and completed, 12-hour cache) and HPOS compatibility declaration.
+* Added English source strings with pt_BR and 8 additional locale translations; .pot, .po and compiled .mo files are included in the repository.
+* Added uninstall cleanup for lifecycle options, dismiss user meta and paid order count transients.
 * Add-to-cart URL parser behavior is unchanged.
 
 = 1.1.0 =
@@ -129,19 +121,7 @@ Yes, WooCommerce must be installed and active. The plugin will do nothing if Woo
 == Upgrade Notice ==
 
 = 1.2.4 =
-BRL stores now show PIX only (no secondary PayPal link); other currencies show PayPal only.
-
-= 1.2.3 =
-Adds a Donate action link on the Plugins screen. BRL stores open PIX; other currencies open PayPal.
-
-= 1.2.2 =
-Donation notice now supports non-BRL stores via PayPal while BRL stores keep PIX. Includes updated translations.
-
-= 1.2.1 =
-Donation notice copy updated to a more informal Brazilian Portuguese tone. No functional changes.
-
-= 1.2.0 =
-Compatibility update for WordPress 7.2 and WooCommerce 11.4.1. Adds the lifecycle options and the optional admin PIX donation notice. Recommended for all users.
+Adds the per-user dismissible donation notice, PIX/PayPal modal and Donate action link for store managers. BRL stores show PIX only; other currencies show PayPal only. Recommended for all users.
 
 = 1.1.0 =
 Compatibility update for WordPress 6.9.4 and WooCommerce 10.x. Recommended for all users.

@@ -49,35 +49,75 @@ class LifecycleAndOrderCountTest extends TestCase {
 		);
 	}
 
-	public function test_record_lifecycle_preserves_installed_at_and_always_refreshes_updated_at() {
+	private function stub_order_query( $total, ?array &$captured = null ) {
+		Functions\when( 'absint' )->alias(
+			function ( $value ) {
+				return abs( (int) $value );
+			}
+		);
+		Functions\when( 'get_transient' )->justReturn( false );
+		Functions\when( 'set_transient' )->justReturn( true );
+		Functions\when( 'wc_get_orders' )->alias(
+			function ( $args ) use ( $total, &$captured ) {
+				$captured = $args;
+				return (object) array( 'total' => $total );
+			}
+		);
+	}
+
+	public function test_fresh_activation_records_installed_at_and_update_options() {
 		$options = array();
 		$calls   = array();
 		$this->stub_options( $options, $calls );
 
-		Alvsamtw_Add_Multiple_To_Wc_Cart::record_lifecycle( 1700000000 );
+		Alvsamtw_Add_Multiple_To_Wc_Cart::on_activation( 1700000000 );
 
 		$this->assertSame( 1700000000, $options['alvsamtw_installed_at'] );
 		$this->assertSame( 1700000000, $options['alvsamtw_updated_at'] );
 		$this->assertSame( '1.2.4', $options['alvsamtw_version'] );
-		$this->assertSame( false, $calls[0]['autoload'] );
-		$this->assertSame( 'alvsamtw_installed_at', $calls[0]['name'] );
 
-		Alvsamtw_Add_Multiple_To_Wc_Cart::record_lifecycle( 1700003600 );
-
-		$this->assertSame( 1700000000, $options['alvsamtw_installed_at'] );
-		$this->assertSame( 1700003600, $options['alvsamtw_updated_at'] );
-		$this->assertSame( '1.2.4', $options['alvsamtw_version'] );
-
-		$add_calls = array_filter(
-			$calls,
-			function ( $call ) {
-				return 'add_option' === $call['function'];
-			}
-		);
-		$this->assertCount( 1, $add_calls );
+		$by_name = array();
+		foreach ( $calls as $call ) {
+			$by_name[ $call['name'] ] = $call;
+		}
+		$this->assertSame( false, $by_name['alvsamtw_installed_at']['autoload'] );
+		$this->assertSame( false, $by_name['alvsamtw_updated_at']['autoload'] );
+		$this->assertSame( true, $by_name['alvsamtw_version']['autoload'], 'Version option must be autoloaded.' );
 	}
 
-	public function test_maybe_upgrade_records_lifecycle_only_when_version_changes() {
+	public function test_reactivation_preserves_existing_installed_at_and_refreshes_updated_at() {
+		$options = array(
+			'alvsamtw_installed_at' => 1600000000,
+			'alvsamtw_updated_at'   => 1600000000,
+			'alvsamtw_version'      => '1.1.0',
+		);
+		$calls   = array();
+		$this->stub_options( $options, $calls );
+
+		Alvsamtw_Add_Multiple_To_Wc_Cart::on_activation( 1700000000 );
+
+		$this->assertSame( 1600000000, $options['alvsamtw_installed_at'] );
+		$this->assertSame( 1700000000, $options['alvsamtw_updated_at'] );
+		$this->assertSame( '1.2.4', $options['alvsamtw_version'] );
+		$this->assertCount( 0, array_filter( $calls, fn( $call ) => 'alvsamtw_installed_at' === $call['name'] ), 'Existing installed_at must not be rewritten.' );
+	}
+
+	public function test_reactivation_of_legacy_install_without_installed_at_keeps_it_absent() {
+		$options = array(
+			'alvsamtw_updated_at' => 1600000000,
+			'alvsamtw_version'    => '1.1.0',
+		);
+		$calls   = array();
+		$this->stub_options( $options, $calls );
+
+		Alvsamtw_Add_Multiple_To_Wc_Cart::on_activation( 1700000000 );
+
+		$this->assertArrayNotHasKey( 'alvsamtw_installed_at', $options, 'Reactivating a legacy install must not invent an installation date.' );
+		$this->assertSame( 1700000000, $options['alvsamtw_updated_at'] );
+		$this->assertSame( '1.2.4', $options['alvsamtw_version'] );
+	}
+
+	public function test_maybe_upgrade_preserves_installed_at_and_only_runs_when_version_changes() {
 		$options = array(
 			'alvsamtw_installed_at' => 1600000000,
 			'alvsamtw_updated_at'   => 1600000000,
@@ -101,16 +141,41 @@ class LifecycleAndOrderCountTest extends TestCase {
 		$this->assertSame( array(), $calls );
 	}
 
-	public function test_maybe_upgrade_sets_missing_options_for_existing_install() {
+	public function test_upgrade_from_legacy_install_without_installed_at_does_not_backfill_it() {
 		$options = array();
 		$calls   = array();
 		$this->stub_options( $options, $calls );
 
 		Alvsamtw_Add_Multiple_To_Wc_Cart::maybe_upgrade( 1700000000 );
 
-		$this->assertSame( 1700000000, $options['alvsamtw_installed_at'] );
+		$this->assertArrayNotHasKey( 'alvsamtw_installed_at', $options, 'Upgrade must not pretend the plugin was installed on update day.' );
 		$this->assertSame( 1700000000, $options['alvsamtw_updated_at'] );
 		$this->assertSame( '1.2.4', $options['alvsamtw_version'] );
+
+		$by_name = array();
+		foreach ( $calls as $call ) {
+			$by_name[ $call['name'] ] = $call;
+		}
+		$this->assertSame( false, $by_name['alvsamtw_updated_at']['autoload'] );
+		$this->assertSame( true, $by_name['alvsamtw_version']['autoload'] );
+	}
+
+	public function test_upgrade_without_installed_at_uses_half_total_order_fallback() {
+		$options  = array();
+		$calls    = array();
+		$captured = array();
+		$this->stub_options( $options, $calls );
+
+		Alvsamtw_Add_Multiple_To_Wc_Cart::maybe_upgrade( 1700000000 );
+		$this->assertArrayNotHasKey( 'alvsamtw_installed_at', $options );
+
+		$this->stub_order_query( 9, $captured );
+
+		$count = Alvsamtw_Add_Multiple_To_Wc_Cart::get_paid_orders_count();
+
+		$this->assertSame( 4, $count, 'Legacy install count must be floor(total / 2).' );
+		$this->assertArrayNotHasKey( 'date_created', $captured );
+		$this->assertSame( array( 'processing', 'completed' ), $captured['status'] );
 	}
 
 	public function test_order_count_uses_installed_at_and_caches_for_12_hours() {
@@ -182,39 +247,6 @@ class LifecycleAndOrderCountTest extends TestCase {
 		);
 
 		$this->assertSame( 9, Alvsamtw_Add_Multiple_To_Wc_Cart::get_paid_orders_count() );
-	}
-
-	public function test_order_count_falls_back_to_half_total_when_installed_at_is_missing() {
-		$transient = 'alvsamtw_paid_order_count_' . md5( 'total_half' );
-		$captured  = array();
-		$stored    = array();
-
-		Functions\when( 'get_option' )->justReturn( false );
-		Functions\when( 'absint' )->alias(
-			function ( $value ) {
-				return abs( (int) $value );
-			}
-		);
-		Functions\when( 'get_transient' )->justReturn( false );
-		Functions\when( 'set_transient' )->alias(
-			function ( $key, $value, $ttl ) use ( &$stored ) {
-				$stored[ $key ] = $value;
-				return true;
-			}
-		);
-		Functions\when( 'wc_get_orders' )->alias(
-			function ( $args ) use ( &$captured ) {
-				$captured = $args;
-				return (object) array( 'total' => 9 );
-			}
-		);
-
-		$count = Alvsamtw_Add_Multiple_To_Wc_Cart::get_paid_orders_count();
-
-		$this->assertSame( 4, $count );
-		$this->assertArrayNotHasKey( 'date_created', $captured );
-		$this->assertSame( array( 'processing', 'completed' ), $captured['status'] );
-		$this->assertSame( 4, $stored[ $transient ] );
 	}
 
 	public function test_order_count_zero_is_cached_and_never_invented() {

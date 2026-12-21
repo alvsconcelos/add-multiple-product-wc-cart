@@ -30,19 +30,25 @@ class Alvsamtw_Add_Multiple_To_Wc_Cart {
 	 * Initialize the plugin public actions.
 	 */
 	public static function init() {
-		static::maybe_upgrade();
+		if ( ! function_exists( 'is_admin' ) || is_admin() ) {
+			static::maybe_upgrade();
+		}
 
 		if ( static::is_woocommerce_activated() ) {
 			add_action( 'wp_loaded', array( __CLASS__, 'add_to_cart_action' ), 21 );
 		}
 
+		$plugin_file = defined( 'ALVSAMTW_ADD_MULTIPLE_TO_WC_CART_URL_PLUGIN_FILE' )
+			? ALVSAMTW_ADD_MULTIPLE_TO_WC_CART_URL_PLUGIN_FILE
+			: dirname( __DIR__ ) . '/add-multiple-product-wc-cart.php';
+
 		load_plugin_textdomain(
 			'add-multiple-product-wc-cart',
 			false,
-			ALVSAMTW_ADD_MULTIPLE_TO_WC_CART_URL_PLUGIN_PATH . 'languages/'
+			dirname( plugin_basename( $plugin_file ) ) . '/languages/'
 		);
 
-		if ( class_exists( 'Alvsamtw_Add_Multiple_To_Wc_Cart_Admin' ) ) {
+		if ( static::is_woocommerce_activated() && class_exists( 'Alvsamtw_Add_Multiple_To_Wc_Cart_Admin' ) ) {
 			Alvsamtw_Add_Multiple_To_Wc_Cart_Admin::init();
 		}
 	}
@@ -65,30 +71,41 @@ class Alvsamtw_Add_Multiple_To_Wc_Cart {
 	/**
 	 * Record lifecycle options when the plugin is activated.
 	 *
+	 * A fresh activation records installed_at; reactivating an existing
+	 * installation preserves the original installation timestamp.
+	 *
+	 * @param int|null $timestamp Optional Unix timestamp (UTC) for tests or callers.
 	 * @return void
 	 */
-	public static function on_activation() {
-		static::record_lifecycle();
+	public static function on_activation( $timestamp = null ) {
+		static::record_lifecycle( $timestamp, true );
 	}
 
 	/**
 	 * Record installation/update timestamps and the installed plugin version.
 	 *
-	 * The installation timestamp is preserved across reactivations and updates;
-	 * the update timestamp is always refreshed when this method runs.
+	 * Only activation ($mark_installed = true) may create installed_at. Upgrades
+	 * of old installations without that option must leave it absent so the paid
+	 * order fallback (half of total) remains in effect instead of pretending the
+	 * plugin was installed on update day.
 	 *
-	 * @param int|null $timestamp Optional Unix timestamp (UTC) for tests or callers.
+	 * @param int|null $timestamp     Optional Unix timestamp (UTC) for tests or callers.
+	 * @param bool     $mark_installed Whether this is an activation that may set installed_at.
 	 * @return void
 	 */
-	public static function record_lifecycle( $timestamp = null ) {
+	public static function record_lifecycle( $timestamp = null, $mark_installed = false ) {
 		$now = null === $timestamp ? time() : (int) $timestamp;
 
-		if ( false === get_option( self::OPTION_INSTALLED_AT, false ) ) {
+		$is_fresh_install = false === get_option( self::OPTION_INSTALLED_AT, false )
+			&& false === get_option( self::OPTION_UPDATED_AT, false )
+			&& false === get_option( self::OPTION_VERSION, false );
+
+		if ( $mark_installed && $is_fresh_install ) {
 			add_option( self::OPTION_INSTALLED_AT, $now, '', false );
 		}
 
 		update_option( self::OPTION_UPDATED_AT, $now, false );
-		update_option( self::OPTION_VERSION, static::get_plugin_version(), false );
+		update_option( self::OPTION_VERSION, static::get_plugin_version(), true );
 	}
 
 	/**
@@ -101,7 +118,7 @@ class Alvsamtw_Add_Multiple_To_Wc_Cart {
 		$stored_version = get_option( self::OPTION_VERSION, '' );
 
 		if ( static::get_plugin_version() !== (string) $stored_version ) {
-			static::record_lifecycle( $timestamp );
+			static::record_lifecycle( $timestamp, false );
 		}
 	}
 

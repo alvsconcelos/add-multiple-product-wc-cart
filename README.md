@@ -85,30 +85,24 @@ Tests use [PHPUnit 10](https://phpunit.de) and [Brain\Monkey](https://brain-wp.g
 └── phpunit.xml
 ```
 
+## Compatibility note
+
+The plugin headers declare requirements only. No live WordPress/WooCommerce runtime smoke test is claimed for this release; local checks are limited to PHPUnit, PHP lint, Node syntax checks, jsdom and gettext tools.
+
 ## Changelog
 
 ### 1.2.4
-- Removed the secondary PayPal link from the BRL PIX notice and modal: BRL stores show PIX only; other currencies show PayPal only
-- Removed orphaned secondary-link strings from the translation files and recompiled the `.mo` files
-
-### 1.2.3
-- Added a Donate link to the plugin action links, always visible even after dismissing the banner
-- BRL stores open the PIX donation modal from the plugins list; other currencies open PayPal directly
-- Added translations for the Donate action label in all bundled languages
-
-### 1.2.2
-- Donation notice now uses the WooCommerce store currency: BRL stores keep the PIX flow; other currencies get a PayPal notice
-- PayPal copy in English with translations for all bundled languages (.pot, .po and compiled .mo)
-
-### 1.2.1
-- Donation notice wording made more informal and conversational (Brazilian Portuguese)
-
-### 1.2.0
-- Tested and compatible with WordPress 7.2 and WooCommerce 11.4.1 (HPOS and legacy order storage)
-- Added lifecycle options (`alvsamtw_installed_at`, `alvsamtw_updated_at`, `alvsamtw_version`)
-- Added an admin-only, permanently dismissible PIX donation notice for store managers
-- Added a cached order counter based on paid orders created since installation
-- Added PIX QR Code, PIX key, copy-and-paste code, and an optional PayPal donation link
+- Donation flow follows the base WooCommerce store currency option (`woocommerce_currency`): BRL stores get PIX only; every other, empty or unknown currency gets PayPal only
+- Removed the secondary PayPal link and copy from the BRL PIX notice and modal
+- Banner is shown only after real usage (installed for at least 7 days or at least 1 paid order); legacy installs without `installed_at` use the half-of-total paid order fallback
+- Banner screens restricted to dashboard, plugins and WooCommerce settings; order count shows the exact number (no "more than") and zero-order copy makes no claim that the plugin already helped the store
+- Added Donate/Doar action link for store managers, always visible even after dismissing the banner; BRL opens the PIX modal on the Plugins screen, other currencies open PayPal in a new tab
+- Added admin-only, per-user permanently dismissible donation notice with AJAX dismiss and local assets (CSS, JS, PIX QR code)
+- Added PIX QR Code, PIX key, copy-and-paste code and copy buttons to the modal
+- Added lifecycle options (`alvsamtw_installed_at`, `alvsamtw_updated_at`, `alvsamtw_version`); a fresh activation records `installed_at`, while upgrades from legacy installs without it keep the fallback order count
+- Added paid order counter (`processing` and `completed`, 12-hour cache) and HPOS compatibility declaration
+- Added English source strings with pt_BR and 8 additional locale translations; `.pot`, `.po` and compiled `.mo` files are committed
+- Added uninstall cleanup for lifecycle options, dismiss user meta and paid order count transients
 - Add-to-cart URL parser behavior unchanged
 
 ### 1.1.0

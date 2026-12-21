@@ -1,13 +1,11 @@
-# Copyright (C) 2024 Alvaro Vasconcelos <contact@alvsconcelos.dev>
-# This file is distributed under the GPLv3.
+# Copyright (C) 2024 Alvaro Vasconcelos
+# This file is distributed under the GPLv3 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Add Multiple Products to Cart via URL for WooCommerce "
-"1.2.4\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/add-multiple-"
-"products-to-cart-via-url-for-woocommerce\n"
-"POT-Creation-Date: 2024-06-18 16:44:30+00:00\n"
-"PO-Revision-Date: 2026-03-16 00:00-0300\n"
+"Project-Id-Version: Add Multiple Products to Cart via URL for WooCommerce 1.2.4\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/add-multiple-products-to-cart-via-url-for-woocommerce\n"
+"POT-Creation-Date: 2026-12-21T00:00:00+00:00\n"
+"PO-Revision-Date: 2026-12-21T00:00:00+00:00\n"
 "Last-Translator: Alvaro Vasconcelos <contact@alvsconcelos.dev>\n"
 "Language-Team: \n"
 "Language: de_DE\n"
@@ -15,14 +13,8 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
-"X-Generator: Poedit 3.2.2\n"
-"X-Poedit-KeywordsList: __;_e;_x:1,2c;_ex:1,2c;_n:1,2;_nx:1,2,4c;_n_noop:1,2;"
-"_nx_noop:1,2,3c;esc_attr__;esc_html__;esc_attr_e;esc_html_e;esc_attr_x:1,2c;"
-"esc_html_x:1,2c\n"
-"X-Poedit-SourceCharset: UTF-8\n"
-"X-Poedit-Basepath: ..\n"
-"X-Textdomain-Support: yes\n"
-"X-Poedit-SearchPath-0: .\n"
+"X-Generator: OpenBot\n"
+"X-Domain: add-multiple-products-to-cart-via-url-for-woocommerce\n"
 
 #. Plugin Name of the plugin
 msgid "Add Multiple Products to Cart via URL for WooCommerce"
@@ -43,87 +35,22 @@ msgstr ""
 msgid "https://alvsconcelos.dev"
 msgstr ""
 
-msgid "mais de %s pedido"
-msgid_plural "mais de %s pedidos"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "gratuito"
-msgstr ""
-
-msgid "PIX"
-msgstr ""
-
-msgid "Eu sei que esse plugin %1$s já ajudou sua loja — foram %2$s com ele no caminho."
-msgstr ""
-
-msgid "Que tal dar uma força pro criador e mantenedor com um cafezinho no %s?"
-msgstr ""
-
-msgid "Qualquer valor já ajuda. Se agora não rolar, de boa."
-msgstr ""
-
-msgid "Eu sei que esse plugin %s já ajudou sua loja."
-msgstr ""
-
-msgid "Sem pressão — se agora não rolar, de boa."
-msgstr ""
-
-msgid "Mandar um PIX"
-msgstr ""
-
-msgid "Não mostrar novamente"
-msgstr ""
-
-msgid "Fechar"
-msgstr ""
-
-msgid "Escaneie o QR Code ou use a chave PIX ou o código copia e cola no app do seu banco. Qualquer valor é bem-vindo."
-msgstr ""
-
-msgid "QR Code PIX para doação"
-msgstr ""
-
-msgid "Chave PIX"
-msgstr ""
-
-msgid "Copiar chave"
-msgstr ""
-
-msgid "PIX copia e cola"
-msgstr ""
-
-msgid "Copiar código PIX"
-msgstr ""
-
-msgid "Sessão expirada. Recarregue a página e tente novamente."
-msgstr ""
-
-msgid "Você não tem permissão para fechar este aviso."
-msgstr ""
-
-msgid "Usuário não identificado."
-msgstr ""
-
-msgid "Copiado!"
-msgstr ""
-
-msgid "Não foi possível copiar. Selecione o texto e copie manualmente."
-msgstr ""
-
-msgid "Não foi possível fechar o aviso agora. Tente novamente."
-msgstr ""
+msgid "Donate"
+msgstr "Spenden"
 
 msgid "free"
 msgstr "kostenlose"
 
-msgid "more than %s order"
-msgid_plural "more than %s orders"
-msgstr[0] "mehr als %s Bestellung"
-msgstr[1] "mehr als %s Bestellungen"
+msgid "%s order"
+msgid_plural "%s orders"
+msgstr[0] "%s Bestellung"
+msgstr[1] "%s Bestellungen"
 
 msgid "I know this %1$s plugin has already helped your store — that’s %2$s along the way."
 msgstr "Ich weiß, dieses %1$s Plugin hat deinem Shop schon geholfen — das waren %2$s auf dem Weg."
+
+msgid "Want to support the creator and maintainer with a coffee on %s?"
+msgstr "Möchtest du den Macher und Betreuer mit einem Kaffee per %s unterstützen?"
 
 msgid "Want to support the creator and maintainer with a coffee via %s?"
 msgstr "Möchtest du den Macher und Betreuer mit einem Kaffee via %s unterstützen?"
@@ -131,8 +58,8 @@ msgstr "Möchtest du den Macher und Betreuer mit einem Kaffee via %s unterstütz
 msgid "Any amount helps. If now’s not a good time, no worries."
 msgstr "Jeder Betrag hilft. Wenn es gerade nicht passt, kein Problem."
 
-msgid "I know this %s plugin has already helped your store."
-msgstr "Ich weiß, dieses %s Plugin hat deinem Shop schon geholfen."
+msgid "This %s plugin is here for your store."
+msgstr "Dieses %s Plugin ist für deinen Shop da."
 
 msgid "No pressure — if now’s not a good time, no worries."
 msgstr "Kein Druck — wenn es gerade nicht passt, kein Problem."
@@ -149,6 +76,44 @@ msgstr "Nicht mehr anzeigen"
 msgid "Could not dismiss this notice right now. Please try again."
 msgstr "Der Hinweis konnte gerade nicht geschlossen werden. Bitte versuche es erneut."
 
-#. Plugin action link label.
-msgid "Donate"
-msgstr "Spenden"
+msgid "Send a PIX"
+msgstr "PIX senden"
+
+msgid "Close"
+msgstr "Schließen"
+
+msgid "Scan the QR code or use the PIX key or copy-and-paste code in your banking app. Any amount is welcome."
+msgstr "Scanne den QR-Code oder nutze den PIX-Schlüssel oder den Copy-and-paste-Code in deiner Banking-App. Jeder Betrag ist willkommen."
+
+msgid "PIX QR code for donation"
+msgstr "PIX-QR-Code für Spenden"
+
+msgid "PIX key"
+msgstr "PIX-Schlüssel"
+
+msgid "Copy key"
+msgstr "Schlüssel kopieren"
+
+msgid "PIX copy-and-paste code"
+msgstr "PIX-Copy-and-paste-Code"
+
+msgid "Copy PIX code"
+msgstr "PIX-Code kopieren"
+
+msgid "Session expired. Reload the page and try again."
+msgstr "Sitzung abgelaufen. Lade die Seite neu und versuche es erneut."
+
+msgid "You do not have permission to dismiss this notice."
+msgstr "Du hast keine Berechtigung, diesen Hinweis zu schließen."
+
+msgid "User not identified."
+msgstr "Benutzer nicht identifiziert."
+
+msgid "Copied!"
+msgstr "Kopiert!"
+
+msgid "Could not copy. Select the text and copy it manually."
+msgstr "Kopieren nicht möglich. Markiere den Text und kopiere ihn manuell."
+
+msgid "PIX"
+msgstr "PIX"
