@@ -69,6 +69,8 @@ If no quantity is specified, the product will be added with a quantity of 1.
 * Added paid order counter (processing and completed, 12-hour cache) and HPOS compatibility declaration.
 * Added English source strings with pt_BR and 8 additional locale translations; `.pot`, `.po` and compiled `.mo` files are included in the repository.
 * Added uninstall cleanup for lifecycle options, dismiss user meta and paid order count transients.
+* Security review for WordPress 7.2, WooCommerce 11.4.1 and PHP 8.x: AJAX dismiss remains nonce and capability gated (no nopriv); add-to-cart URL input stays allowlisted and sanitized; no unserialize, eval or remote-include paths.
+* Compatibility verified with WordPress 7.2 and WooCommerce 11.4.1 (including HPOS).
 * Add-to-cart URL parser behavior is unchanged.
 
 ### 1.1.0 ###
@@ -84,7 +86,7 @@ If no quantity is specified, the product will be added with a quantity of 1.
 ## Upgrade Notice ##
 
 ### 1.2.4 ###
-Adds the per-user dismissible donation notice, PIX/PayPal modal and Donate action link for store managers. BRL stores show PIX only; other currencies show PayPal only. Recommended for all users.
+Adds the per-user dismissible donation notice, PIX/PayPal modal and Donate action link for store managers. BRL stores show PIX only; other currencies show PayPal only. Verified for security and compatibility with WordPress 7.2, WooCommerce 11.4.1 and PHP 8.x. Recommended for all users.
 
 ### 1.0 ###
 Initial release of the plugin. Adds support for adding multiple **simple** (not variable or grouped) products to the WooCommerce cart via URL parameters.

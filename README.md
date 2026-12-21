@@ -104,6 +104,8 @@ Tested with WordPress 7.2 and WooCommerce 11.4.1, including HPOS enabled, BRL an
 - Added paid order counter (`processing` and `completed`, 12-hour cache) and HPOS compatibility declaration
 - Added English source strings with pt_BR and 8 additional locale translations; `.pot`, `.po` and compiled `.mo` files are committed
 - Added uninstall cleanup for lifecycle options, dismiss user meta and paid order count transients
+- Security review for WordPress 7.2, WooCommerce 11.4.1 and PHP 8.x: AJAX dismiss remains nonce and capability gated (no nopriv); add-to-cart URL input stays allowlisted and sanitized; no unserialize, eval or remote-include paths
+- Compatibility verified with WordPress 7.2 and WooCommerce 11.4.1 (including HPOS)
 - Add-to-cart URL parser behavior unchanged
 
 ### 1.1.0
